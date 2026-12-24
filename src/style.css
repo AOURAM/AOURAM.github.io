@@ -144,3 +144,7 @@ header{inset:0;padding:0 5vw;background:#10151de8;color:#f3eee6!important;border
 @media(max-width:720px) and (prefers-reduced-motion:reduce){
  .skills-screen .bubble-field.still{min-height:0;flex:none}
 }
+@media(min-width:721px){
+ .skills-screen .bubble-field button[class*="family-"]{font-size:clamp(12px,1.05vw,14px);padding:5px;overflow-wrap:normal;word-break:normal}
+ .skills-screen .bubble-field button.family-3{width:clamp(85px,100px,10vw)}
+}

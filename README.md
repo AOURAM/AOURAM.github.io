@@ -41,4 +41,3 @@ The site uses local still images, including an authentic Huaxia landing page cap
 - [HackerRank SQL (Advanced) verification](https://www.hackerrank.com/certificates/e06f022816d7)
 
 Personal portrait and project media belong to their respective owners. No permission to redistribute or reuse personal artwork is implied by the public source repository.
-
