@@ -3,18 +3,10 @@ import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import gsap from 'gsap';
 import {Bubbles} from './Expertise';
 
-const projects=[
- {title:'Huaxia AI Platform',status:'Completed',hook:'Information and services for international students.',
-  media:'huaxia',beats:['International students need a place to find relevant information and services.','Huaxia AI brings information and services together in a single student platform.','The platform is completed. The working project is shown in the recorded demonstration.'],link:'https://github.com/AOURAM/huaxia-ai-platform'},
- {title:'Financial Risk Intelligence',status:'In development',hook:'Making financial documents easier to understand.',
-  media:'fri',beats:['Financial documents and indicators need to be organized for review.','The platform is being developed for document analysis and five planned diagnostics.','The current dashboard is shown here. The project is in development, and final diagnostic results are pending.'],link:null},
-];
-const beats=['The problem','Technical implementation','The result / status'];
-const milestones=[
- {date:'2026',name:'Computer Science',detail:'Hubei University of Technology (HBUT) · Graduation',text:'Computer Science graduate.'},
- {date:'Dec 2026',name:'SQL (Advanced)',detail:'16 December 2026 · HackerRank',text:'Passed the SQL advanced skill certification test.'},
- {date:'Now',name:'Data & software',detail:'Current professional focus',text:'Data engineering, data analytics and software development. Financial Risk Intelligence is in development.'},
-];
+import {projects,milestones,skillFamilies,certificates,contact} from './content';
+
+const projectLengths=projects.map(p=>p.beats.length+1);
+const totalBeats=projectLengths.reduce((sum,n)=>sum+n,0);
 
 function useProgress(ref:React.RefObject<HTMLElement|null>,reduced:boolean){
  const [progress,setProgress]=useState(0),[active,setActive]=useState(false);
@@ -31,27 +23,43 @@ function useProgress(ref:React.RefObject<HTMLElement|null>,reduced:boolean){
 }
 
 function Projects({reduced}:{reduced:boolean}){
- const ref=useRef<HTMLElement>(null), {progress,active}=useProgress(ref,reduced);
- const chapter=Math.min(5,Math.floor(progress*6)),selected=Math.floor(chapter/3),beat=chapter%3;
- const video=useRef<HTMLVideoElement>(null);
- useEffect(()=>{const v=video.current;if(!v)return;if(active&&!reduced&&selected===0&&!document.hidden)v.play().catch(()=>{});else v.pause()},[active,reduced,selected]);
- function jump(index:number){const node=ref.current!;window.scrollTo({top:(window.scrollY+node.getBoundingClientRect().top)+(node.offsetHeight-innerHeight)*(index/2+.01),behavior:'smooth'})}
+ const ref=useRef<HTMLElement>(null),{progress}=useProgress(ref,reduced);
+ const chapter=Math.min(totalBeats-1,Math.floor(progress*totalBeats));
+ const selected=chapter<projectLengths[0]?0:1;
+ const beat=chapter-(selected===0?0:projectLengths[0]);
+ function jump(index:number,story=0){
+   const node=ref.current!;
+   const offset=index===0?0:projectLengths[0];
+   window.scrollTo({top:window.scrollY+node.getBoundingClientRect().top+(node.offsetHeight-innerHeight)*((offset+story+.15)/totalBeats),behavior:'smooth'});
+ }
  return <section id="projects" ref={ref} className="chapter project-chapter dark">
    <div className="chapter-screen project-screen">
      <div className="chapter-heading"><p className="eyebrow"><i/> Core projects</p><span className="chapter-counter">{reduced?'02':String(selected+1).padStart(2,'0')+' / 02'}</span></div>
      <div className="project-stack">
      {projects.map((project,i)=><article key={project.title} className={'project-stage'+(selected===i?' selected':'')} inert={!reduced&&selected!==i}>
-       <div className="project-story"><span className="project-status">{project.status}</span><h2>{project.title}</h2><p className="project-hook">{project.hook}</p>
-       <div className="beats">{project.beats.map((text,j)=><div key={j} className={'beat'+(beat===j?' showing':'')}><p className="eyebrow"><i/> {beats[j]}</p><p>{text}</p></div>)}</div>
-       {!reduced&&<div className="beat-dots" aria-label={'Story beat '+(beat+1)+' of 3'}>{beats.map((name,j)=><i key={name} className={j===beat?'current':''}/>)}</div>}
-       {project.link&&<a className="action" href={project.link}>View on GitHub <span>↗</span></a>}</div>
-       <div className="project-window" style={reduced?undefined:{transform:'perspective(1000px) rotateY('+(selected===i?(-7+beat*3):0)+'deg) translateY('+(selected===i?0:28)+'px)'}}>
+       <div className="project-story">
+       <span className="project-status">{project.status}</span><h2>{project.title}</h2><p className="project-hook">{project.hook}</p>
+       <div className="beats">
+         {project.beats.map((story,j)=><div key={story.title} className={'beat'+(beat===j?' showing':'')} inert={!reduced&&beat!==j}>
+           <p className="eyebrow"><i/> {story.title}</p><p>{story.text}</p>{story.details&&<ul className="diagnostic-list">{story.details.map(detail=><li key={detail}>{detail}</li>)}</ul>}
+         </div>)}
+         <div className={'beat tech-beat'+(beat===project.beats.length?' showing':'')} inert={!reduced&&beat!==project.beats.length}>
+           <p className="eyebrow"><i/> Technology {i?'direction':'stack'}</p>
+           <div className="tech-groups">{project.stack.map(group=><div key={group.label}><b>{group.label}</b><p>{group.tools.join(' · ')}</p></div>)}</div>
+         </div>
+       </div>
+       {!reduced&&<div className="beat-dots" aria-label={'Story beat '+(beat+1)+' of '+projectLengths[i]}>
+         {Array.from({length:projectLengths[i]},(_,j)=><button key={j} type="button" className={j===beat?'current':''} onClick={()=>jump(i,j)} aria-label={'Read '+(project.beats[j]?.title??'technologies')} aria-pressed={j===beat}/>)}
+       </div>}
+       <div className="project-actions">{project.link&&<a className="action" href={project.link}>View on GitHub <span>↗</span></a>}{project.demo&&<a className="action" href={project.demo}>Live demo <span>↗</span></a>}</div>
+       </div>
+       <div className="project-window" style={reduced?undefined:{transform:'perspective(1000px) rotateY('+(selected===i?(-7+beat*1.7):0)+'deg) translateY('+(selected===i?0:28)+'px)'}}>
        <div className="window-bar"><span>•••</span><small>{project.title}</small></div>
-       {project.media==='huaxia'?<video ref={video} src="/media/huaxia.mp4" poster="/media/huaxia-poster.jpg" controls muted loop playsInline preload="metadata" aria-label="Huaxia AI Platform project demonstration"/>:<img src="/media/fri.png" alt="Financial Risk Intelligence current demonstration dashboard"/>}
-       <small className="project-caption">{project.media==='fri'?'Development screenshot · illustrative demo data':'Recorded platform demonstration'}</small></div>
+       <img src={'/media/'+project.media} alt={i?'Financial Risk Intelligence development dashboard':'Huaxia AI Platform live landing page'}/>
+       <small className="project-caption">{i?'Development screenshot · illustrative demo data':'Authentic live landing page'}</small></div>
      </article>)}
      </div>
-     {!reduced&&<div className="project-tabs">{projects.map((p,i)=><button className={selected===i?'selected':''} key={p.title} onClick={()=>jump(i)}>{String(i+1).padStart(2,'0')} · {p.title}</button>)}</div>}
+     {!reduced&&<div className="project-tabs">{projects.map((project,i)=><button className={selected===i?'selected':''} key={project.title} onClick={()=>jump(i)}>{String(i+1).padStart(2,'0')} · {project.title}</button>)}</div>}
    </div>
  </section>;
 }
@@ -60,17 +68,17 @@ function Skills({reduced}:{reduced:boolean}){
  const ref=useRef<HTMLElement>(null),{progress,active}=useProgress(ref,reduced);
  return <section id="skills" className="chapter skills-chapter light" ref={ref}>
  <div className="chapter-screen skills-screen"><div className="chapter-heading"><p className="eyebrow"><i/> Technical skills</p></div>
- <h2>The stack, <em>in your hands.</em></h2><p>Python and backend development · SQL and databases · software engineering</p>
+ <h2>The technology <em>behind my work.</em></h2><p>I combine programming, data management and software development to build practical, data-driven applications.</p><div className="skill-legend">{skillFamilies.map((family,i)=><span className={"legend-family family-"+i} key={family.name}><i/>{family.name}</span>)}</div>
  <Bubbles active={active} progress={progress} still={reduced}/><small>{reduced?'Technologies':'Drag or throw the bubbles. Move a focused bubble using the arrow keys.'}</small>
  </div></section>
 }
 
 function Career({reduced}:{reduced:boolean}){
  const ref=useRef<HTMLElement>(null),{progress}=useProgress(ref,reduced);
- const active=Math.min(2,Math.floor(progress*3)), angle=progress*220-110;
+ const active=Math.min(milestones.length-1,Math.floor(progress*milestones.length)), angle=progress*270-135;
  return <section id="career" className="chapter career-chapter blue" ref={ref}><div className="chapter-screen career-screen">
- <div className="chapter-heading"><p className="eyebrow"><i/> Career journey</p></div><h2>Education &amp;<br/><em>what comes next.</em></h2>
- <div className="career-grid"><div className="dial" aria-hidden="true"><svg viewBox="0 0 360 360"><circle cx="180" cy="180" r="151" fill="none" stroke="#496880" strokeWidth="1"/><circle cx="180" cy="180" r="139" fill="none" stroke="#e8f1f6" strokeWidth="2" pathLength="100" strokeDasharray={(progress*62+1)+' 100'} transform="rotate(-110 180 180)"/>{Array.from({length:48},(_,i)=><line key={i} x1="180" y1={i%4===0?34:39} x2="180" y2="48" stroke="#496880" transform={'rotate('+i*7.5+' 180 180)'}/>)}
+ <div className="chapter-heading"><p className="eyebrow"><i/> Career journey</p></div><h2>Learning, building,<br/><em>evolving.</em></h2>
+ <div className="career-grid"><div className="dial" aria-hidden="true"><svg viewBox="0 0 360 360"><circle cx="180" cy="180" r="151" fill="none" stroke="#496880" strokeWidth="1"/><circle cx="180" cy="180" r="139" fill="none" stroke="#e8f1f6" strokeWidth="2" pathLength="100" strokeDasharray={(progress*75+1)+' 100'} transform="rotate(-135 180 180)"/>{Array.from({length:48},(_,i)=><line key={i} x1="180" y1={i%4===0?34:39} x2="180" y2="48" stroke="#496880" transform={'rotate('+i*7.5+' 180 180)'}/>)}
  <g transform={'rotate('+angle+' 180 180)'}><line x1="180" y1="180" x2="180" y2="43" stroke="#203b51" strokeWidth="2"/><circle cx="180" cy="43" r="5" fill="#203b51"/></g><circle cx="180" cy="180" r="5" fill="#203b51"/></svg><div className="dial-center">{milestones[active].date}</div></div>
  <div className="milestone-list">{milestones.map((m,i)=><article key={m.name} className={active===i?'selected':''}><p className="eyebrow">{m.detail}</p><h3>{m.name}</h3><p>{m.text}</p></article>)}</div></div>
  </div></section>;
@@ -78,11 +86,26 @@ function Career({reduced}:{reduced:boolean}){
 
 function Recognition(){
  return <section id="recognition" className="chapter recognition-chapter dark"><div className="chapter-screen recognition-screen">
- <div className="chapter-heading"><p className="eyebrow"><i/> Certifications &amp; achievements</p></div><div className="recognition-grid"><div><h2>Learning,<br/><em>documented.</em></h2><div className="recognition-row"><span>HackerRank · 16 Dec 2026</span><h3>SQL (Advanced)</h3><p>Certificate of accomplishment</p></div></div><figure className="cert"><img src="/media/sql-certificate.png" alt="HackerRank SQL Advanced certificate awarded to Maroua El Messari on December 16, 2026"/></figure></div>
+ <div className="chapter-heading"><p className="eyebrow"><i/> Certifications &amp; recognition</p></div><div className="recognition-grid">
+ <div><h2>Knowledge<br/><em>demonstrated.</em></h2><p className="recognition-description">Continuous learning, practical application and verified technical achievements.</p>
+ {certificates.map(cert=><div className="recognition-row" key={cert.title}><span>{cert.issuer} · {cert.date}</span><h3>{cert.title}</h3><p>{cert.description}</p>{cert.verification&&<a className="action" href={cert.verification}>Verify certificate <span>↗</span></a>}</div>)}</div>
+ <figure className="cert"><img src={certificates[0].image} alt="HackerRank SQL Advanced certificate awarded to Maroua El Messari on December 16, 2026"/></figure></div>
  </div></section>;
 }
 function Contact(){
- return <section id="contact" className="chapter contact-chapter dark"><div className="chapter-screen contact-screen"><p className="eyebrow"><i/> Contact</p><h2>Let’s talk<br/><em>data &amp; software.</em></h2><p>Maroua El Messari</p><div className="contact-links"><a href="https://github.com/AOURAM" className="action">GitHub ↗</a><a href="https://www.linkedin.com/in/maroua-el-messari-5866ab384/" className="action">LinkedIn ↗</a></div><div className="contact-end"><span>© 2026 Maroua El Messari</span><a href="#intro" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}>Back to top ↑</a></div></div></section>
+ const [copyStatus,setCopyStatus]=useState('');
+ async function copyEmail(){
+   if(!contact.email)return;
+   try{await navigator.clipboard.writeText(contact.email);setCopyStatus('Email copied.')}
+   catch{setCopyStatus('Could not copy automatically. Select the email address to copy it.')}
+ }
+ return <section id="contact" className="chapter contact-chapter dark"><div className="chapter-screen contact-screen">
+ <p className="eyebrow"><i/> Contact</p><h2>Let's build<br/><em>something meaningful.</em></h2>
+ <p className="contact-description">I'm interested in opportunities in data analytics, data engineering and Python backend development. I welcome professional connections, technical collaborations and conversations about data-driven solutions.</p><p>Maroua El Messari</p>
+ {contact.email&&<div className="contact-email"><a href={'mailto:'+contact.email}>{contact.email}</a><button className="action" type="button" onClick={copyEmail}>Copy email</button></div>}
+ <p className="copy-status" role="status">{copyStatus}</p>
+ <div className="contact-links"><a href="https://github.com/AOURAM" className="action">GitHub ↗</a><a href="https://www.linkedin.com/in/maroua-el-messari-5866ab384/" className="action">LinkedIn ↗</a>{contact.cv&&<a href={contact.cv} download className="action">Download CV ↓</a>}</div>
+ <div className="contact-end"><span>© 2026 Maroua El Messari</span><a href="#intro" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}>Back to top ↑</a></div></div></section>
 }
 export default function FinalSections({reduced}:{reduced:boolean}){
  const ref=useRef<HTMLDivElement>(null);
