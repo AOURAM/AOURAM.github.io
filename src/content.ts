@@ -62,6 +62,7 @@ export const projects:Project[]=[
     status:'Flagship Project · In Development',
     hook:'A financial intelligence platform designed to help businesses transform financial documents into understandable, explainable risk insights.',
     media:'fri.png',
+    link:'https://github.com/AOURAM/Financial-Risk-Intelligence',
     beats:[
       {title:'The problem',text:'Businesses often manage financial information across multiple documents, systems and reporting periods. Traditional financial analysis can be time-consuming, fragmented and difficult to interpret, particularly for businesses without dedicated financial analysis teams.'},
       {title:'What I am building',text:'Financial Risk Intelligence aims to simplify financial document processing, organize financial information and provide structured diagnostics that support better business visibility and decision-making.'},

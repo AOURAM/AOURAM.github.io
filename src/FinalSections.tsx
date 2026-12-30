@@ -52,15 +52,15 @@ function Projects({reduced}:{reduced:boolean}){
        {!reduced&&<div className="beat-dots" aria-label={'Story beat '+(beat+1)+' of '+projectLengths[i]}>
          {Array.from({length:projectLengths[i]},(_,j)=><button key={j} type="button" className={j===beat?'current':''} onClick={()=>jump(i,j)} aria-label={'Read '+(project.beats[j]?.title??'technologies')} aria-pressed={j===beat}/>)}
        </div>}
-       <div className="project-actions">{project.link&&<a className="action" href={project.link}>View on GitHub <span>↗</span></a>}{project.demo&&<a className="action" href={project.demo}>{project.media==='automotive.jpg'?'Open dashboard':'Live demo'} <span>↗</span></a>}</div>
+       <div className="project-actions">{project.link&&<a className="action" target="_blank" rel="noopener noreferrer" href={project.link}>View on GitHub <span>↗</span></a>}{project.demo&&<a className="action" target="_blank" rel="noopener noreferrer" href={project.demo}>{project.media==='automotive.jpg'?'Open dashboard':'Live demo'} <span>↗</span></a>}</div>
        </div>
-       <div className="project-window" style={reduced?undefined:{transform:'perspective(1000px) rotateY('+(selected===i?(-7+beat*1.7):0)+'deg) translateY('+(selected===i?0:28)+'px)'}}>
+       <a href={project.demo||project.link} target="_blank" rel="noopener noreferrer" aria-label={"Open "+project.title+" in a new tab"} className="project-window" style={reduced?undefined:{transform:'perspective(1000px) rotateY('+(selected===i?(-7+beat*1.7):0)+'deg) translateY('+(selected===i?0:28)+'px)'}}>
        <div className="window-bar"><span>•••</span><small>{project.title}</small></div>
        <img src={'/media/'+project.media} alt={project.media==='automotive.jpg'?'Executive view of Morocco’s automotive exports and production':project.media==='fri.png'?'Financial Risk Intelligence development dashboard':'Huaxia AI Platform live landing page'}/>
-       <small className="project-caption">{project.media==='automotive.jpg'?'Executive view · 2025 trade data':project.media==='fri.png'?'Development screenshot · illustrative demo data':'Authentic live landing page'}</small></div>
+       <small className="project-caption">{project.media==='automotive.jpg'?'Executive view · 2025 trade data':project.media==='fri.png'?'Development screenshot · illustrative demo data':'Authentic live landing page'}</small></a>
      </article>)}
      </div>
-     {!reduced&&<div className="project-tabs">{projects.map((project,i)=><button className={selected===i?'selected':''} key={project.title} onClick={()=>jump(i)}>{String(i+1).padStart(2,'0')} · {project.title}</button>)}</div>}
+     {!reduced&&<div className="project-tabs">{projects.map((project,i)=><button className={selected===i?'selected':''} aria-pressed={selected===i} key={project.title} onClick={()=>jump(i)}>{['Automotive','Huaxia AI','Financial Risk'][i]}</button>)}</div>}
    </div>
  </section>;
 }

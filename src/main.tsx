@@ -3,7 +3,7 @@ import {createRoot} from 'react-dom/client';
 import gsap from 'gsap';
 import {ScrollTrigger} from 'gsap/ScrollTrigger';
 import FinalSections from './FinalSections';
-import {focusAreas,profile} from './content';
+import {focusAreas,profile,projects} from './content';
 import './style.css';
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,9 +33,9 @@ function Portfolio(){
         const portrait = root.current!.querySelector<HTMLImageElement>('.portrait')!;
         const fit = () => Math.min(niche.clientHeight * .94 / portrait.offsetHeight, niche.clientWidth / portrait.offsetWidth);
         track.to('.intro',{yPercent:-12,opacity:0,duration:.26},.06)
-          .to('.portrait',{scale:.96,duration:.18},0)
+          .to('.hero-art',{scale:.96,duration:.18},0)
           .fromTo('.gateway',{yPercent:105},{yPercent:0,duration:.30,ease:'power2.inOut'},.02)
-          .set('.cinema',{visibility:'hidden'},.32)
+          .set('.cinema,.hero-art',{visibility:'hidden'},.32)
           .set('.portrait',{opacity:0},.32)
           .fromTo('.why-content',{y:40,opacity:0},{y:0,opacity:1,duration:.20},.18)
           .to('.why-line',{scaleX:1,duration:.35,stagger:.06,ease:'none'},.34)
@@ -47,12 +47,12 @@ function Portfolio(){
           .set('.portrait',{x:()=>niche.offsetLeft+niche.clientWidth/2-portrait.offsetLeft-portrait.offsetWidth/2,
             y:()=>niche.offsetTop+niche.clientHeight-portrait.offsetTop-portrait.offsetHeight,scale:fit},1.04)
           .to('.portrait,.niche',{opacity:1,duration:.24},1.08)
-          .fromTo('.about-copy',{y:24,opacity:0},{y:0,opacity:1,duration:.28},1.10)
+          .fromTo('.about-copy',{opacity:0},{opacity:1,duration:.28},1.10)
           .to('.gate-left',{rotationY:-82,duration:.34,ease:'power2.in'},1.10)
           .to('.gate-right',{rotationY:82,duration:.34,ease:'power2.in'},1.10)
           .to('.gateway',{scale:2.5,opacity:0,duration:.32,ease:'power2.in'},1.15)
           .to('.foot-line',{scaleX:1,duration:1.5,ease:'none'},0);
-        gsap.fromTo('.panorama',{y:4},{y:-5,duration:4,ease:'sine.inOut',repeat:-1,yoyo:true});
+        gsap.fromTo('.panorama',{xPercent:0},{xPercent:-50,duration:36,ease:'none',repeat:-1});
 
       });
       return ()=>mm.revert();
@@ -82,17 +82,19 @@ function Portfolio(){
       <a className="gh" href="https://github.com/AOURAM">GitHub ↗</a></header>
     <div className="journey"><div className="stage">
       <div className="wash"/>
-      <a className="cinema featured" href="/automotive/" inert={!reduced&&chapter!=="intro"} aria-label="Open Morocco Automotive Intelligence dashboard">
-        <figure className="panorama">
-          <img src="/media/automotive.jpg" width="1366" height="768" alt="Morocco’s automotive exports and vehicle production in 2025" fetchPriority="high"/>
-          <figcaption>Morocco Automotive Intelligence <span>Open dashboard →</span></figcaption>
-        </figure>
-      </a>
+      <div className="cinema" inert={!reduced&&chapter!=="intro"}>
+        <div className="panorama">{[0,1].map(copy=><div className="strip" key={copy} aria-hidden={!!copy}>
+          {projects.map((item,i)=><a className={'film '+(i===1?'film-b':'film-a')} key={item.title} href={item.demo||item.link} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
+            <figure><div className="glass"><img src={'/media/'+item.media} alt=""/></div><figcaption>{item.title} <small>{item.demo?'Live demo':'GitHub'} ↗</small></figcaption></figure>
+          </a>)}
+        </div>)}</div>
+      </div>
       <div className="gateway" ><div className="gate-left"/><div className="gate-right"/><span className="gate-caption">About</span><section id="why" className="why-content" inert={!reduced&&chapter!=="why"}><p className="eyebrow"><i/> Why me</p><h2>From data to <em>decisions.</em></h2><p>I approach problems from both a data and a software engineering perspective. I am interested not only in what data can reveal, but also in building the systems that collect, process and transform it into useful information.</p><div className="why-triad">{focusAreas.map(area=><div key={area.title}><i className="why-line"/><span>{area.title}</span><p>{area.text}</p></div>)}</div><small>Scroll to open the doorway</small></section></div>
       <div className="niche" aria-hidden="true"/>
+      <div className="hero-art"><img src="/media/hero.webp" alt="Illustrated portrait of Maroua in a red sweater" fetchPriority="high"/></div>
       <img className="portrait" src="/media/portrait.png" alt="Maroua El Messari in a blue blazer" fetchPriority="high"/>
       <section className="intro" id="intro" inert={!reduced&&chapter!=="intro"}><p className="eyebrow"><i/> Maroua El Messari</p><h1 id="intro-title" tabIndex={-1}><span className="reveal"><span>Data &amp;</span></span><span className="reveal"><span><em>software<span className="accent">.</span></em></span></span></h1><p className="lede hero-subtitle">Computer Science graduate focused on analytics, data engineering and Python.</p><p className="hero-description">I turn trade and financial data into interactive tools for comparing risks and testing decisions.</p><div className="hero-actions"><a className="action primary-action" href="#projects" onClick={e=>{e.preventDefault();navigate('projects')}}>Explore my work <span>↓</span></a><a className="action" href="#about" onClick={e=>{e.preventDefault();navigate('about')}}>About me <span>↓</span></a></div></section>
-      <section className="about-copy" id="about" inert={!about&&!reduced}><p className="eyebrow"><i/> About me</p><h2 id="about-title" tabIndex={-1}>Maroua<br/><em>El Messari.</em></h2><div className="about-paragraphs"><p>I'm a Computer Science graduate from Hubei University of Technology in Wuhan, China. My academic journey and international experience have shaped my curiosity, adaptability and analytical approach to problem-solving.</p><p>My interests lie at the intersection of data analytics, data engineering and software development. I enjoy understanding how systems work, transforming complex information into structured data and developing practical solutions that make technology more useful and accessible.</p><p>Through my projects, I continue to strengthen my technical foundations while exploring real-world applications of data, backend engineering and intelligent systems.</p></div><dl className="profile-details">{profile.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
+      <section className="about-copy" id="about" inert={!about&&!reduced}><p className="eyebrow"><i/> About me</p><h2 id="about-title" tabIndex={-1}>Maroua<br/><em>El Messari.</em></h2><div className="about-paragraphs"><p>I studied Computer Science at Hubei University of Technology in Wuhan, China. For my graduation project, I built Huaxia, a platform that helps international students find their way around a new city.</p><p>Today I use Python, SQL and Power BI to explore trade and financial data. My automotive project lets you test how changing suppliers could affect Morocco’s import risks.</p></div><dl className="profile-details">{profile.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
       <footer><span>{chapter==='about'?'About':chapter==='why'?'Why me':'Introduction'}</span><b><i className="foot-line"/></b><button aria-pressed={paused} hidden={reduced||away} onClick={()=>setPaused(!paused)}>{paused?'▶ Resume motion':'Ⅱ Pause motion'}</button></footer>
     </div></div>
     <FinalSections reduced={reduced}/>
