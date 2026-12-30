@@ -69,7 +69,7 @@ function Skills({reduced}:{reduced:boolean}){
  return <section id="skills" className="chapter skills-chapter light" ref={ref}>
  <div className="chapter-screen skills-screen"><div className="chapter-heading"><p className="eyebrow"><i/> Technical skills</p></div>
  <h2>The technology <em>behind my work.</em></h2><p>I combine programming, data management and software development to build practical, data-driven applications.</p><div className="skill-legend">{skillFamilies.map((family,i)=><span className={"legend-family family-"+i} key={family.name}><i/>{family.name}</span>)}</div>
- <Bubbles active={active} progress={progress} still={reduced}/><small>{reduced?'Technologies':'Drag or throw the bubbles. Move a focused bubble using the arrow keys.'}</small>
+ <Bubbles active={active} progress={progress} still={reduced}/><small>{reduced?'Drag a bubble onto another to swap them. Use arrow keys to move.':'Drag or throw the bubbles. Move a focused bubble using the arrow keys.'}</small>
  </div></section>
 }
 
@@ -105,7 +105,7 @@ function Contact(){
  {contact.email&&<div className="contact-email"><a href={'mailto:'+contact.email}>{contact.email}</a><button className="action" type="button" onClick={copyEmail}>Copy email</button></div>}
  <p className="copy-status" role="status">{copyStatus}</p>
  <div className="contact-links"><a href="https://github.com/AOURAM" className="action">GitHub <span aria-hidden="true" className="out-arrow"/></a><a href="https://www.linkedin.com/in/maroua-el-messari-5866ab384/" className="action">LinkedIn <span aria-hidden="true" className="out-arrow"/></a>{contact.cv&&<a href={contact.cv} download className="action">Download CV ↓</a>}</div>
- <div className="contact-end"><span>© 2026 Maroua El Messari</span><a href="#intro" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}>Back to top ↑</a></div></div></section>
+ <div className="contact-end"><span>© 2026 Maroua El Messari</span><a href="#intro" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:document.documentElement.dataset.motion==='reduced'?'instant':'smooth'})}}>Back to top ↑</a></div></div></section>
 }
 export default function FinalSections({reduced}:{reduced:boolean}){
  const ref=useRef<HTMLDivElement>(null);

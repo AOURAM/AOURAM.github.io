@@ -9,7 +9,51 @@ export function Bubbles({active,progress,still}:{active:boolean;progress:number;
   amount.current=progress;
   useEffect(()=>{
     const el=field.current;
-    if(!el||!active||still)return;
+    if(!el)return;
+    if(still){
+      // Direct touch manipulation without gravity, momentum or autonomous movement.
+      const buttons=Array.from(el.querySelectorAll('button'));
+      let held:HTMLButtonElement|null=null,x=0,y=0;
+      const swap=(a:HTMLButtonElement,b:HTMLButtonElement)=>{
+        const order=a.style.order;
+        a.style.order=b.style.order;
+        b.style.order=order;
+      };
+      buttons.forEach((node,i)=>node.style.order=String(i));
+      const down=(e:PointerEvent)=>{
+        if(held||!e.isPrimary||!(e.target instanceof HTMLButtonElement))return;
+        held=e.target;x=e.clientX;y=e.clientY;
+        held.setPointerCapture(e.pointerId);
+      };
+      const move=(e:PointerEvent)=>{
+        if(held&&e.isPrimary)held.style.transform='translate('+(e.clientX-x)+'px,'+(e.clientY-y)+'px)';
+      };
+      const reset=()=>{if(held)held.style.transform='';held=null};
+      const up=(e:PointerEvent)=>{
+        if(!held||!e.isPrimary)return;
+        const target=buttons.find(node=>{
+          const r=node.getBoundingClientRect();
+          return node!==held&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+        });
+        if(target)swap(held,target);
+        reset();
+      };
+      const key=(e:KeyboardEvent)=>{
+        if(!(e.target instanceof HTMLButtonElement)||!e.key.startsWith('Arrow'))return;
+        e.preventDefault();
+        const index=Number(e.target.style.order)+(['ArrowUp','ArrowLeft'].includes(e.key)?-1:1);
+        const target=buttons.find(b=>Number(b.style.order)===index);
+        if(target)swap(e.target,target);
+      };
+      el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);
+      el.addEventListener('pointerup',up);el.addEventListener('lostpointercapture',reset);el.addEventListener('keydown',key);
+      return ()=>{
+        reset();
+        el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);
+        el.removeEventListener('pointerup',up);el.removeEventListener('lostpointercapture',reset);el.removeEventListener('keydown',key);
+      };
+    }
+    if(!active)return;
     const nodes=Array.from(el.querySelectorAll('button'));
     let w=el.clientWidth,h=el.clientHeight;
     const columns=()=>w<600?4:8;
@@ -44,6 +88,6 @@ export function Bubbles({active,progress,still}:{active:boolean;progress:number;
     raf=requestAnimationFrame(frame);el.addEventListener('pointerdown',down);el.addEventListener('pointermove',move);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);el.addEventListener('pointerleave',leave);el.addEventListener('keydown',key);
     return ()=>{cancelAnimationFrame(raf);resize.disconnect();el.removeEventListener('pointerdown',down);el.removeEventListener('pointermove',move);el.removeEventListener('pointerup',up);el.removeEventListener('pointercancel',up);el.removeEventListener('lostpointercapture',up);el.removeEventListener('pointerleave',leave);el.removeEventListener('keydown',key);nodes.forEach(n=>n.style.removeProperty('transform'))};
   },[active,still]);
-  return <div className={'bubble-field'+(still?' still':'')} ref={field}>{tools.map(tool=><button type="button" className={"family-"+tool.family} aria-label={tool.name+", "+tool.category+"; move with arrow keys"} tabIndex={active&&!still?0:-1} disabled={still} key={tool.name}>{tool.name}</button>)}</div>;
+  return <div className={'bubble-field'+(still?' still':'')} ref={field}>{tools.map(tool=><button type="button" className={"family-"+tool.family} aria-label={tool.name+", "+tool.category+"; move with arrow keys"} tabIndex={active||still?0:-1} key={tool.name}>{tool.name}</button>)}</div>;
 }
 

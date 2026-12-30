@@ -7,22 +7,38 @@ import {focusAreas,profile,projects} from './content';
 import './style.css';
 gsap.registerPlugin(ScrollTrigger);
 
-function Portfolio(){
+const motionQuery=matchMedia('(prefers-reduced-motion: reduce)');
+function getMotion(){
+  const requested=new URLSearchParams(location.search).get('motion');
+  if(requested==='full'||requested==='reduced')return requested;
+  try{
+    const saved=localStorage.getItem('portfolio-motion');
+    if(saved==='full'||saved==='reduced')return saved;
+  }catch{}
+  return motionQuery.matches?'reduced':'full';
+}
+
+function Portfolio({reduced}:{reduced:boolean}){
   const root=useRef<HTMLElement>(null);
   const [chapter,setChapter]=useState("intro");
   const [about,setAbout]=useState(false), [paused,setPaused]=useState(false);
-  const [visible,setVisible]=useState(true),[reduced,setReduced]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [visible,setVisible]=useState(true);
+  function switchMode(){
+    const next=reduced?'full':'reduced';
+    try{localStorage.setItem('portfolio-motion',next)}catch{}
+    const url=new URL(location.href);
+    url.searchParams.set('motion',next);
+    url.hash='intro';
+    location.assign(url.href);
+  }
   useLayoutEffect(()=>{
-    const media=matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange=()=>setReduced(media.matches);
-    onChange(); media.addEventListener('change',onChange);
     const onVisibility=()=>setVisible(!document.hidden);
     document.addEventListener('visibilitychange',onVisibility);
     const ctx=gsap.context(()=>{
       const mm=gsap.matchMedia();
-      mm.add({mobile:'(max-width: 720px)', reduce:'(prefers-reduced-motion: reduce)',desktop:'(min-width: 721px)'},({conditions})=>{
+      mm.add({mobile:'(max-width: 720px)',desktop:'(min-width: 721px)'},({conditions})=>{
         const mobile=conditions?.mobile;
-        if(conditions?.reduce){
+        if(reduced){
           ScrollTrigger.create({trigger:'#about',start:'top 60%',onToggle:s=>setAbout(s.isActive),end:'bottom top'});
           return;
         }
@@ -57,7 +73,7 @@ function Portfolio(){
       });
       return ()=>mm.revert();
     },root);
-    return ()=>{ctx.revert();media.removeEventListener('change',onChange);document.removeEventListener('visibilitychange',onVisibility);};
+    return ()=>{ctx.revert();document.removeEventListener('visibilitychange',onVisibility);};
   },[]);
   const [pastIntro,setPastIntro]=useState(false);
   useLayoutEffect(()=>{const trigger=ScrollTrigger.create({trigger:".journey",start:"bottom top",onToggle:s=>setPastIntro(s.isActive),end:"max"});return ()=>trigger.kill()},[]);
@@ -92,7 +108,7 @@ function Portfolio(){
         <a href="#projects" onClick={e=>{e.preventDefault();navigate('projects')}}>Projects</a>
         <button id="menu-toggle" aria-expanded={menuOpen} aria-controls="section-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'Close':'Menu'}</button>
       </div>
-      <nav id="section-menu" data-open={menuOpen} aria-label="Portfolio sections">{pages.map(([d,label])=><a href={'#'+d} key={d} onClick={e=>{e.preventDefault();navigate(d)}}>{label}</a>)}</nav>
+      <nav id="section-menu" data-open={menuOpen} aria-label="Portfolio sections">{pages.map(([d,label])=><a href={'#'+d} key={d} onClick={e=>{e.preventDefault();navigate(d)}}>{label}</a>)}<button className="motion-switch" onClick={switchMode}>{reduced?'Enable animations':'Reduce motion'}</button></nav>
       <a className="gh" href="https://github.com/AOURAM">GitHub <span aria-hidden="true" className="out-arrow"/></a></header>
     <div className="journey"><div className="stage">
       <div className="wash"/>
@@ -107,11 +123,18 @@ function Portfolio(){
       <div className="niche" aria-hidden="true"/>
       <div className="hero-art"><img src="/media/intro-cutout.webp" alt="Illustrated portrait of Maroua in a red sweater" fetchPriority="high"/></div>
       <img className="portrait" src="/media/portrait.png" alt="Maroua El Messari in a blue blazer" fetchPriority="high"/>
-      <section className="intro" id="intro" inert={!reduced&&chapter!=="intro"}><p className="eyebrow"><i/> Maroua El Messari</p><h1 id="intro-title" tabIndex={-1}><span className="reveal"><span>Data &amp;</span></span><span className="reveal"><span><em>software<span className="accent">.</span></em></span></span></h1><p className="lede hero-subtitle">Computer Science graduate focused on analytics, data engineering and Python.</p><p className="hero-description">I turn trade and financial data into interactive tools for comparing risks and testing decisions.</p><div className="hero-actions"><a className="action primary-action" href="#projects" onClick={e=>{e.preventDefault();navigate('projects')}}>Explore my work <span>↓</span></a><a className="action" href="#about" onClick={e=>{e.preventDefault();navigate('about')}}>About me <span>↓</span></a></div></section>
+      <section className="intro" id="intro" inert={!reduced&&chapter!=="intro"}><p className="eyebrow"><i/> Maroua El Messari</p><h1 id="intro-title" tabIndex={-1}><span className="reveal"><span>Data &amp;</span></span><span className="reveal"><span><em>software<span className="accent">.</span></em></span></span></h1><p className="lede hero-subtitle">Computer Science graduate focused on analytics, data engineering and Python.</p><p className="hero-description">I turn trade and financial data into interactive tools for comparing risks and testing decisions.</p><div className="hero-actions">{reduced&&<button className="action primary-action" onClick={switchMode}>▶ Play animations</button>}<a className="action primary-action" href="#projects" onClick={e=>{e.preventDefault();navigate('projects')}}>Explore my work <span>↓</span></a><a className="action" href="#about" onClick={e=>{e.preventDefault();navigate('about')}}>About me <span>↓</span></a></div></section>
       <section className="about-copy" id="about" inert={!about&&!reduced}><p className="eyebrow"><i/> About me</p><h2 id="about-title" tabIndex={-1}>Maroua<br/><em>El Messari.</em></h2><div className="about-paragraphs"><p>I studied Computer Science at Hubei University of Technology in Wuhan, China. For my graduation project, I built Huaxia, a platform that helps international students find their way around a new city.</p><p>Today I use Python, SQL and Power BI to explore trade and financial data. My automotive project lets you test how changing suppliers could affect Morocco’s import risks.</p></div><dl className="profile-details">{profile.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
       <footer><span>{chapter==='about'?'About':chapter==='why'?'Why me':'Introduction'}</span><b><i className="foot-line"/></b><button aria-pressed={paused} hidden={reduced||away} onClick={()=>setPaused(!paused)}>{paused?'Resume motion':'Pause motion'}</button></footer>
     </div></div>
     <FinalSections reduced={reduced}/>
   </main>;
 }
-createRoot(document.getElementById('root')!).render(<Portfolio/>);
+const app=createRoot(document.getElementById('root')!);
+function renderPortfolio(){
+  const mode=getMotion();
+  document.documentElement.dataset.motion=mode;
+  app.render(<Portfolio key={mode} reduced={mode==='reduced'}/>);
+}
+renderPortfolio();
+motionQuery.addEventListener('change',renderPortfolio);
