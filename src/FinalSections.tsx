@@ -35,7 +35,7 @@ function Projects({reduced}:{reduced:boolean}){
  }
  return <section id="projects" ref={ref} className="chapter project-chapter dark">
    <div className="chapter-screen project-screen">
-     <div className="chapter-heading"><p className="eyebrow"><i/> Core projects</p><span className="chapter-counter">{(reduced?'':String(selected+1).padStart(2,'0')+' / ')+String(projects.length).padStart(2,'0')}</span></div>
+     <div className="chapter-heading"><p className="eyebrow"><i/> Selected projects</p><span className="chapter-counter">{(reduced?'':String(selected+1).padStart(2,'0')+' / ')+String(projects.length).padStart(2,'0')}</span></div>
      <div className="project-stack">
      {projects.map((project,i)=><article key={project.title} className={'project-stage'+(selected===i?' selected':'')} inert={!reduced&&selected!==i}>
        <div className="project-story">
@@ -52,12 +52,11 @@ function Projects({reduced}:{reduced:boolean}){
        {!reduced&&<div className="beat-dots" aria-label={'Story beat '+(beat+1)+' of '+projectLengths[i]}>
          {Array.from({length:projectLengths[i]},(_,j)=><button key={j} type="button" className={j===beat?'current':''} onClick={()=>jump(i,j)} aria-label={'Read '+(project.beats[j]?.title??'technologies')} aria-pressed={j===beat}/>)}
        </div>}
-       <div className="project-actions">{project.link&&<a className="action" target="_blank" rel="noopener noreferrer" href={project.link}>View on GitHub <span>↗</span></a>}{project.demo&&<a className="action" target="_blank" rel="noopener noreferrer" href={project.demo}>{project.media==='automotive.jpg'?'Open dashboard':'Live demo'} <span>↗</span></a>}</div>
+       <div className="project-actions">{project.link&&<a className="action" target="_blank" rel="noopener noreferrer" href={project.link}>View on GitHub <span aria-hidden="true" className="out-arrow"/></a>}{project.demo&&<a className="action" target="_blank" rel="noopener noreferrer" href={project.demo}>{project.media==='automotive.jpg'?'Open dashboard':'Live demo'} <span aria-hidden="true" className="out-arrow"/></a>}</div>
        </div>
-       <a href={project.demo||project.link} target="_blank" rel="noopener noreferrer" aria-label={"Open "+project.title+" in a new tab"} className="project-window" style={reduced?undefined:{transform:'perspective(1000px) rotateY('+(selected===i?(-7+beat*1.7):0)+'deg) translateY('+(selected===i?0:28)+'px)'}}>
-       <div className="window-bar"><span>•••</span><small>{project.title}</small></div>
+       <a href={project.demo||project.link} target="_blank" rel="noopener noreferrer" aria-label={"Open "+project.title+" in a new tab"} className="project-window">
        <img src={'/media/'+project.media} alt={project.media==='automotive.jpg'?'Executive view of Morocco’s automotive exports and production':project.media==='fri.png'?'Financial Risk Intelligence development dashboard':'Huaxia AI Platform live landing page'}/>
-       <small className="project-caption">{project.media==='automotive.jpg'?'Executive view · 2025 trade data':project.media==='fri.png'?'Development screenshot · illustrative demo data':'Authentic live landing page'}</small></a>
+       <small className="project-caption">{project.media==='automotive.jpg'?'Executive view · 2025 trade data':project.media==='fri.png'?'Financial Risk · Illustrative data':'Student platform · Live demo'}</small></a>
      </article>)}
      </div>
      {!reduced&&<div className="project-tabs">{projects.map((project,i)=><button className={selected===i?'selected':''} aria-pressed={selected===i} key={project.title} onClick={()=>jump(i)}>{['Automotive','Huaxia AI','Financial Risk'][i]}</button>)}</div>}
@@ -89,7 +88,7 @@ function Recognition(){
  return <section id="recognition" className="chapter recognition-chapter dark"><div className="chapter-screen recognition-screen">
  <div className="chapter-heading"><p className="eyebrow"><i/> Certifications &amp; recognition</p></div><div className="recognition-grid">
  <div><h2>Knowledge<br/><em>demonstrated.</em></h2><p className="recognition-description">Continuous learning, practical application and verified technical achievements.</p>
- {certificates.map(cert=><div className="recognition-row" key={cert.title}><span>{cert.issuer} · {cert.date}</span><h3>{cert.title}</h3><p>{cert.description}</p>{cert.verification&&<a className="action" href={cert.verification}>Verify certificate <span>↗</span></a>}</div>)}</div>
+ {certificates.map(cert=><div className="recognition-row" key={cert.title}><span>{cert.issuer} · {cert.date}</span><h3>{cert.title}</h3><p>{cert.description}</p>{cert.verification&&<a className="action" href={cert.verification}>Verify certificate <span aria-hidden="true" className="out-arrow"/></a>}</div>)}</div>
  <figure className="cert"><img src={certificates[0].image} alt="HackerRank SQL Advanced certificate awarded to Maroua El Messari on December 16, 2026"/></figure></div>
  </div></section>;
 }
@@ -105,7 +104,7 @@ function Contact(){
  <p className="contact-description">I'm interested in opportunities in data analytics, data engineering and Python backend development. I welcome professional connections, technical collaborations and conversations about data-driven solutions.</p><p>Maroua El Messari</p>
  {contact.email&&<div className="contact-email"><a href={'mailto:'+contact.email}>{contact.email}</a><button className="action" type="button" onClick={copyEmail}>Copy email</button></div>}
  <p className="copy-status" role="status">{copyStatus}</p>
- <div className="contact-links"><a href="https://github.com/AOURAM" className="action">GitHub ↗</a><a href="https://www.linkedin.com/in/maroua-el-messari-5866ab384/" className="action">LinkedIn ↗</a>{contact.cv&&<a href={contact.cv} download className="action">Download CV ↓</a>}</div>
+ <div className="contact-links"><a href="https://github.com/AOURAM" className="action">GitHub <span aria-hidden="true" className="out-arrow"/></a><a href="https://www.linkedin.com/in/maroua-el-messari-5866ab384/" className="action">LinkedIn <span aria-hidden="true" className="out-arrow"/></a>{contact.cv&&<a href={contact.cv} download className="action">Download CV ↓</a>}</div>
  <div className="contact-end"><span>© 2026 Maroua El Messari</span><a href="#intro" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}>Back to top ↑</a></div></div></section>
 }
 export default function FinalSections({reduced}:{reduced:boolean}){

@@ -52,7 +52,7 @@ function Portfolio(){
           .to('.gate-right',{rotationY:82,duration:.34,ease:'power2.in'},1.10)
           .to('.gateway',{scale:2.5,opacity:0,duration:.32,ease:'power2.in'},1.15)
           .to('.foot-line',{scaleX:1,duration:1.5,ease:'none'},0);
-        gsap.fromTo('.panorama',{xPercent:0},{xPercent:-50,duration:36,ease:'none',repeat:-1});
+        gsap.fromTo('.panorama',{xPercent:0},{xPercent:-50,duration:48,ease:'none',repeat:-1});
 
       });
       return ()=>mm.revert();
@@ -79,23 +79,23 @@ function Portfolio(){
     <a href="#about" className="skip" onClick={e=>{e.preventDefault();navigate('about')}}>Skip to About</a>
     <header><a href="#intro" onClick={e=>{e.preventDefault();navigate('intro')}} className="brand">Maroua El Messari<span>.</span></a>
       <nav aria-label="Portfolio sections">{pages.map(([d,label])=><a href={'#'+d} key={d} onClick={e=>{e.preventDefault();navigate(d)}}>{label}</a>)}</nav>
-      <a className="gh" href="https://github.com/AOURAM">GitHub ↗</a></header>
+      <a className="gh" href="https://github.com/AOURAM">GitHub <span aria-hidden="true" className="out-arrow"/></a></header>
     <div className="journey"><div className="stage">
       <div className="wash"/>
       <div className="cinema" inert={!reduced&&chapter!=="intro"}>
         <div className="panorama">{[0,1].map(copy=><div className="strip" key={copy} aria-hidden={!!copy}>
           {projects.map((item,i)=><a className={'film '+(i===1?'film-b':'film-a')} key={item.title} href={item.demo||item.link} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
-            <figure><div className="glass"><img src={'/media/'+item.media} alt=""/></div><figcaption>{item.title} <small>{item.demo?'Live demo':'GitHub'} ↗</small></figcaption></figure>
+            <figure><div className="glass"><img src={'/media/'+item.media} alt=""/></div><figcaption>{item.title}</figcaption></figure>
           </a>)}
         </div>)}</div>
       </div>
       <div className="gateway" ><div className="gate-left"/><div className="gate-right"/><span className="gate-caption">About</span><section id="why" className="why-content" inert={!reduced&&chapter!=="why"}><p className="eyebrow"><i/> Why me</p><h2>From data to <em>decisions.</em></h2><p>I approach problems from both a data and a software engineering perspective. I am interested not only in what data can reveal, but also in building the systems that collect, process and transform it into useful information.</p><div className="why-triad">{focusAreas.map(area=><div key={area.title}><i className="why-line"/><span>{area.title}</span><p>{area.text}</p></div>)}</div><small>Scroll to open the doorway</small></section></div>
       <div className="niche" aria-hidden="true"/>
-      <div className="hero-art"><img src="/media/hero.webp" alt="Illustrated portrait of Maroua in a red sweater" fetchPriority="high"/></div>
+      <div className="hero-art"><img src="/media/intro-cutout.webp" alt="Illustrated portrait of Maroua in a red sweater" fetchPriority="high"/></div>
       <img className="portrait" src="/media/portrait.png" alt="Maroua El Messari in a blue blazer" fetchPriority="high"/>
       <section className="intro" id="intro" inert={!reduced&&chapter!=="intro"}><p className="eyebrow"><i/> Maroua El Messari</p><h1 id="intro-title" tabIndex={-1}><span className="reveal"><span>Data &amp;</span></span><span className="reveal"><span><em>software<span className="accent">.</span></em></span></span></h1><p className="lede hero-subtitle">Computer Science graduate focused on analytics, data engineering and Python.</p><p className="hero-description">I turn trade and financial data into interactive tools for comparing risks and testing decisions.</p><div className="hero-actions"><a className="action primary-action" href="#projects" onClick={e=>{e.preventDefault();navigate('projects')}}>Explore my work <span>↓</span></a><a className="action" href="#about" onClick={e=>{e.preventDefault();navigate('about')}}>About me <span>↓</span></a></div></section>
       <section className="about-copy" id="about" inert={!about&&!reduced}><p className="eyebrow"><i/> About me</p><h2 id="about-title" tabIndex={-1}>Maroua<br/><em>El Messari.</em></h2><div className="about-paragraphs"><p>I studied Computer Science at Hubei University of Technology in Wuhan, China. For my graduation project, I built Huaxia, a platform that helps international students find their way around a new city.</p><p>Today I use Python, SQL and Power BI to explore trade and financial data. My automotive project lets you test how changing suppliers could affect Morocco’s import risks.</p></div><dl className="profile-details">{profile.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>
-      <footer><span>{chapter==='about'?'About':chapter==='why'?'Why me':'Introduction'}</span><b><i className="foot-line"/></b><button aria-pressed={paused} hidden={reduced||away} onClick={()=>setPaused(!paused)}>{paused?'▶ Resume motion':'Ⅱ Pause motion'}</button></footer>
+      <footer><span>{chapter==='about'?'About':chapter==='why'?'Why me':'Introduction'}</span><b><i className="foot-line"/></b><button aria-pressed={paused} hidden={reduced||away} onClick={()=>setPaused(!paused)}>{paused?'Resume motion':'Pause motion'}</button></footer>
     </div></div>
     <FinalSections reduced={reduced}/>
   </main>;
