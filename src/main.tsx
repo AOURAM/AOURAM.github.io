@@ -66,7 +66,17 @@ function Portfolio(){
     gsap.getTweensOf('.panorama').forEach(t=>t.paused(away||paused||!visible||reduced));
   },[away,paused,reduced,visible]);
   const pages=[['intro','Intro'],['why','Why me'],['about','About'],['projects','Projects'],['skills','Skills'],['career','Journey'],['recognition','Recognition'],['contact','Contact']];
+  const [menuOpen,setMenuOpen]=useState(false);
+  useLayoutEffect(()=>{
+    if(!menuOpen)return;
+    const close=()=>setMenuOpen(false);
+    const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){close();document.getElementById('menu-toggle')?.focus()}};
+    window.addEventListener('keydown',escape);
+    window.addEventListener('scroll',close,{passive:true});
+    return ()=>{window.removeEventListener('keydown',escape);window.removeEventListener('scroll',close)};
+  },[menuOpen]);
   const navigate=(destination:string)=>{
+    setMenuOpen(false);
     const journey=root.current!.querySelector<HTMLElement>('.journey')!;
     const target=document.getElementById(destination);
     const distance=journey.offsetHeight-innerHeight;
@@ -78,7 +88,11 @@ function Portfolio(){
   return <main ref={root} className={about?'in-about':chapter==='why'?'in-expertise':''}>
     <a href="#about" className="skip" onClick={e=>{e.preventDefault();navigate('about')}}>Skip to About</a>
     <header><a href="#intro" onClick={e=>{e.preventDefault();navigate('intro')}} className="brand">Maroua El Messari<span>.</span></a>
-      <nav aria-label="Portfolio sections">{pages.map(([d,label])=><a href={'#'+d} key={d} onClick={e=>{e.preventDefault();navigate(d)}}>{label}</a>)}</nav>
+      <div className="phone-links">
+        <a href="#projects" onClick={e=>{e.preventDefault();navigate('projects')}}>Projects</a>
+        <button id="menu-toggle" aria-expanded={menuOpen} aria-controls="section-menu" onClick={()=>setMenuOpen(!menuOpen)}>{menuOpen?'Close':'Menu'}</button>
+      </div>
+      <nav id="section-menu" data-open={menuOpen} aria-label="Portfolio sections">{pages.map(([d,label])=><a href={'#'+d} key={d} onClick={e=>{e.preventDefault();navigate(d)}}>{label}</a>)}</nav>
       <a className="gh" href="https://github.com/AOURAM">GitHub <span aria-hidden="true" className="out-arrow"/></a></header>
     <div className="journey"><div className="stage">
       <div className="wash"/>

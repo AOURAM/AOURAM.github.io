@@ -295,3 +295,16 @@ header{background:#101a26f5;border-bottom:1px solid #b2c5d426}
  .cinema{mask-image:linear-gradient(90deg,#0002 0%,#0001 29%,#0006 39%,#0001 54%,#0006 65%,#000 78%,#000 95%,#0006)}
 }
 @media(max-width:720px){.cinema{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
+.phone-links{display:none}
+@media(max-width:960px){
+ header{height:60px;min-height:0;display:flex;align-items:center;align-content:center;justify-content:space-between;flex-wrap:nowrap;padding:0 4%;gap:6px}
+ header .brand{font-size:clamp(15px,4.6vw,20px);white-space:nowrap}
+ header .gh{display:none}
+ .phone-links{display:flex;align-items:center;gap:12px;font-size:13px}
+ .phone-links a{padding:12px 0}
+ #menu-toggle{color:#fff;border:1px solid #bb8590;border-radius:22px;background:#78263a;min-height:38px;min-width:62px}
+ header #section-menu{display:none;position:absolute;inset:100% 0 auto;width:100%;margin:0;transform:none;background:#101a26;padding:10px 4% 18px;max-height:calc(100svh - 60px);overflow:auto;box-shadow:0 14px 26px #0e17223b}
+ header #section-menu[data-open=true]{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+ #section-menu a{font-size:15px;color:#f1f3f5;line-height:1.4;padding:13px 0;border-top:1px solid #ffffff24}
+ .project-story{overscroll-behavior:auto}
+}
