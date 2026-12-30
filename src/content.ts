@@ -30,6 +30,19 @@ export interface Project {
 }
 export const projects:Project[]=[
   {
+    title:'Morocco Automotive Intelligence',
+    status:'Live dashboard · Power BI & web',
+    hook:'How much can Morocco shift away from China before imports become more concentrated elsewhere?',
+    media:'automotive.jpg',
+    link:'https://github.com/AOURAM/morocco-automotive-intelligence',
+    demo:'/automotive/',
+    beats:[
+      {title:'The finding',text:'In 2025, automotive exports reached MAD 159.2 billion, or 33.9% of national exports. I built five interactive views to explore what Morocco exports, where it sells and which countries supply its parts.'},
+      {title:'The simulator',text:'Choose how much sourcing to shift from China and set a growth limit for each alternative. Compare two plans by import concentration and the largest increase any one country would need to supply. These are scenarios with assumed limits.'},
+    ],
+    stack:[{label:'Data preparation',tools:['Python','SQL','Power Query']},{label:'Analysis and delivery',tools:['Power BI','DAX','JavaScript']}],
+  },
+  {
     title:'Huaxia AI Platform',
     status:'Completed · Graduation Thesis',
     hook:'An AI-driven platform designed to help international students navigate academic, cultural and everyday life in China.',

@@ -148,3 +148,69 @@ header{inset:0;padding:0 5vw;background:#10151de8;color:#f3eee6!important;border
  .skills-screen .bubble-field button[class*="family-"]{font-size:clamp(12px,1.05vw,14px);padding:5px;overflow-wrap:normal;word-break:normal}
  .skills-screen .bubble-field button.family-3{width:clamp(85px,100px,10vw)}
 }
+
+/* Featured work and shared accent */
+:root{--accent:#ff5962;--crimson:#c6263c}
+.brand span,.accent,.featured figcaption span,.dark .project-status{color:#ff8188}
+nav a[aria-current]:before,.foot-line,.eyebrow i,.beat-dots button.current:after{background:var(--accent)}
+.project-tabs .selected{border-color:var(--accent)}
+.primary-action,.project-actions a[href="/automotive/"]{background:var(--crimson);color:white;border-color:var(--crimson)}
+.primary-action span,.project-actions a[href="/automotive/"] span{color:white}
+.action:hover,.gh:hover{border-color:var(--accent)}
+.primary-action:hover,.project-actions a[href="/automotive/"]:hover{background:#ad1b32}
+.portrait{opacity:0}
+.intro{width:39%;max-width:none;bottom:auto;top:50svh;transform:translateY(-50%)}
+.intro .hero-subtitle,.hero-description{max-width:41ch}
+.cinema.featured{display:block;pointer-events:auto;position:absolute;left:47%;width:47%;top:50svh;transform:translateY(-48%);z-index:5;perspective:1300px}
+.featured .panorama{display:block;width:100%;margin:0;transform-style:preserve-3d}
+.featured img{display:block;width:100%;height:auto;border-radius:10px;box-shadow:0 26px 58px #050c1780;transform:rotateY(-7deg) rotateZ(1deg);transition:transform .45s}
+.featured:is(:hover,:focus-visible) img{transform:none}
+.featured figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:24px;font-size:clamp(12px,1.04vw,17px);font-weight:600;color:#f5f7ff}
+.featured figcaption span{white-space:nowrap}
+.project-stage:first-child h2{font-size:clamp(39px,4.5vw,78px);line-height:.98}
+@media(prefers-reduced-motion:no-preference){
+ .stage{background:radial-gradient(ellipse at 86% 70%,#55233177,transparent 44%),radial-gradient(ellipse at 64% 38%,#344c67,transparent 64%),#101722}
+ .project-chapter{height:680svh}
+}
+@media(max-width:720px){
+ .intro{width:88%;top:12svh;transform:none}
+ .intro h1{font-size:min(13.5vw,7.5svh);margin:10px 0}
+ .intro .hero-subtitle{font-size:13px;max-width:39ch}
+ .hero-description{display:none}
+ .cinema.featured{left:7%;width:86%;top:56svh;transform:none}
+ .featured img{transform:none;max-height:28svh;object-fit:contain}
+ .featured figcaption{font-size:11px;margin-top:11px}
+ .project-stage:first-child h2{font-size:min(9vw,4.7svh)}
+ .project-tabs{gap:10px;justify-content:space-between}
+ .project-tabs button{flex:1;line-height:1.35}
+ .project-actions .action{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){
+ .featured img{transform:none;transition:none}
+ .portrait{opacity:1;top:217svh;bottom:auto;left:10%;width:31%;height:68svh;object-fit:contain;object-position:center bottom}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:720px){
+ .portrait{top:211svh;left:32%;width:35%;height:22svh}
+}
+@media(max-width:720px) and (min-height:760px){
+ .intro .hero-description{display:block;font-size:13px;max-width:38ch}
+ .cinema.featured{top:54svh}
+}
+@media(max-width:720px) and (max-height:740px) and (prefers-reduced-motion:no-preference){
+ .project-stage:first-child .window-bar,.project-stage:first-child .project-caption{display:none}
+ .project-stage:first-child .project-window{padding:0}
+ .project-stage:first-child .beats{min-height:130px}
+ .project-stage:first-child .beat>p:not(.eyebrow){font-size:12px;line-height:1.35}
+}
+@media(max-width:720px){
+ .featured figcaption span{font-size:10px}
+ .project-stage:first-child .project-window img{background:#ebeee6}
+}
+@media(min-width:721px) and (prefers-reduced-motion:no-preference){
+ .about-copy{transform:none;translate:0 -50%;top:52%}
+ .about-copy h2{font-size:min(6.6vw,9svh)}
+}
+@media(min-width:721px) and (max-height:780px){
+ .about-paragraphs p{font-size:13px;line-height:1.38;margin:7px 0}
+ .profile-details{margin-top:12px;gap:7px 16px}
+}

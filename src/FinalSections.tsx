@@ -25,16 +25,17 @@ function useProgress(ref:React.RefObject<HTMLElement|null>,reduced:boolean){
 function Projects({reduced}:{reduced:boolean}){
  const ref=useRef<HTMLElement>(null),{progress}=useProgress(ref,reduced);
  const chapter=Math.min(totalBeats-1,Math.floor(progress*totalBeats));
- const selected=chapter<projectLengths[0]?0:1;
- const beat=chapter-(selected===0?0:projectLengths[0]);
+ const startOf=(index:number)=>projectLengths.slice(0,index).reduce((sum,n)=>sum+n,0);
+ const selected=projectLengths.findIndex((_,i)=>chapter<startOf(i+1));
+ const beat=chapter-startOf(selected);
  function jump(index:number,story=0){
    const node=ref.current!;
-   const offset=index===0?0:projectLengths[0];
+   const offset=startOf(index);
    window.scrollTo({top:window.scrollY+node.getBoundingClientRect().top+(node.offsetHeight-innerHeight)*((offset+story+.15)/totalBeats),behavior:'smooth'});
  }
  return <section id="projects" ref={ref} className="chapter project-chapter dark">
    <div className="chapter-screen project-screen">
-     <div className="chapter-heading"><p className="eyebrow"><i/> Core projects</p><span className="chapter-counter">{reduced?'02':String(selected+1).padStart(2,'0')+' / 02'}</span></div>
+     <div className="chapter-heading"><p className="eyebrow"><i/> Core projects</p><span className="chapter-counter">{(reduced?'':String(selected+1).padStart(2,'0')+' / ')+String(projects.length).padStart(2,'0')}</span></div>
      <div className="project-stack">
      {projects.map((project,i)=><article key={project.title} className={'project-stage'+(selected===i?' selected':'')} inert={!reduced&&selected!==i}>
        <div className="project-story">
@@ -44,19 +45,19 @@ function Projects({reduced}:{reduced:boolean}){
            <p className="eyebrow"><i/> {story.title}</p><p>{story.text}</p>{story.details&&<ul className="diagnostic-list">{story.details.map(detail=><li key={detail}>{detail}</li>)}</ul>}
          </div>)}
          <div className={'beat tech-beat'+(beat===project.beats.length?' showing':'')} inert={!reduced&&beat!==project.beats.length}>
-           <p className="eyebrow"><i/> Technology {i?'direction':'stack'}</p>
+           <p className="eyebrow"><i/> Technology {project.media==='fri.png'?'direction':'stack'}</p>
            <div className="tech-groups">{project.stack.map(group=><div key={group.label}><b>{group.label}</b><p>{group.tools.join(' · ')}</p></div>)}</div>
          </div>
        </div>
        {!reduced&&<div className="beat-dots" aria-label={'Story beat '+(beat+1)+' of '+projectLengths[i]}>
          {Array.from({length:projectLengths[i]},(_,j)=><button key={j} type="button" className={j===beat?'current':''} onClick={()=>jump(i,j)} aria-label={'Read '+(project.beats[j]?.title??'technologies')} aria-pressed={j===beat}/>)}
        </div>}
-       <div className="project-actions">{project.link&&<a className="action" href={project.link}>View on GitHub <span>↗</span></a>}{project.demo&&<a className="action" href={project.demo}>Live demo <span>↗</span></a>}</div>
+       <div className="project-actions">{project.link&&<a className="action" href={project.link}>View on GitHub <span>↗</span></a>}{project.demo&&<a className="action" href={project.demo}>{project.media==='automotive.jpg'?'Open dashboard':'Live demo'} <span>↗</span></a>}</div>
        </div>
        <div className="project-window" style={reduced?undefined:{transform:'perspective(1000px) rotateY('+(selected===i?(-7+beat*1.7):0)+'deg) translateY('+(selected===i?0:28)+'px)'}}>
        <div className="window-bar"><span>•••</span><small>{project.title}</small></div>
-       <img src={'/media/'+project.media} alt={i?'Financial Risk Intelligence development dashboard':'Huaxia AI Platform live landing page'}/>
-       <small className="project-caption">{i?'Development screenshot · illustrative demo data':'Authentic live landing page'}</small></div>
+       <img src={'/media/'+project.media} alt={project.media==='automotive.jpg'?'Executive view of Morocco’s automotive exports and production':project.media==='fri.png'?'Financial Risk Intelligence development dashboard':'Huaxia AI Platform live landing page'}/>
+       <small className="project-caption">{project.media==='automotive.jpg'?'Executive view · 2025 trade data':project.media==='fri.png'?'Development screenshot · illustrative demo data':'Authentic live landing page'}</small></div>
      </article>)}
      </div>
      {!reduced&&<div className="project-tabs">{projects.map((project,i)=><button className={selected===i?'selected':''} key={project.title} onClick={()=>jump(i)}>{String(i+1).padStart(2,'0')} · {project.title}</button>)}</div>}
