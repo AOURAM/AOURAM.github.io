@@ -11,7 +11,7 @@ function Portfolio(){
   const root=useRef<HTMLElement>(null);
   const [chapter,setChapter]=useState("intro");
   const [about,setAbout]=useState(false), [paused,setPaused]=useState(false);
-  const [visible,setVisible]=useState(true),[reduced,setReduced]=useState(false);
+  const [visible,setVisible]=useState(true),[reduced,setReduced]=useState(()=>matchMedia("(prefers-reduced-motion: reduce)").matches);
   useLayoutEffect(()=>{
     const media=matchMedia('(prefers-reduced-motion: reduce)');
     const onChange=()=>setReduced(media.matches);
@@ -78,9 +78,9 @@ function Portfolio(){
   const navigate=(destination:string)=>{
     setMenuOpen(false);
     const journey=root.current!.querySelector<HTMLElement>('.journey')!;
-    const target=document.getElementById(destination);
+    const target=reduced&&destination==="about"&&matchMedia("(max-width:720px)").matches?root.current!.querySelector(".portrait"):document.getElementById(destination);
     const distance=journey.offsetHeight-innerHeight;
-    const y=destination==='intro'?0:destination==='why'&&!reduced?distance*.36:destination==='about'&&!reduced?distance:target?window.scrollY+target.getBoundingClientRect().top:0;
+    const y=destination==='intro'?0:destination==='why'&&!reduced?distance*.36:destination==='about'&&!reduced?distance:target?window.scrollY+target.getBoundingClientRect().top-(reduced&&["why","about"].includes(destination)?root.current!.querySelector("header")!.offsetHeight+12:0):0;
     window.scrollTo({top:y,behavior:reduced?'instant':'smooth'});
     history.replaceState(null,'','#'+destination);
   };
